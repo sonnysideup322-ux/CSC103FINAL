@@ -175,31 +175,31 @@ int main() {
     
 
     // player setup
-    Player player;
-    player.SetSanity(70);              // starts below 100 so the pills matter
-    player.SetCurrentLoc(&gate);
+    Player* player = new Player;       // created on the heap with new
+    player->SetSanity(70);             // starts below 100 so the pills matter
+    player->SetCurrentLoc(&gate);
 
     ShowTitleScreen();
 
     // game loop
     while (true) {
-        Location* loc = player.GetCurrLoc();
+        Location* loc = player->GetCurrLoc();
         string name = loc->GetLocName();
 
         PrintLocation(loc);
 
         // endings: show the ending screen and stop
         if (IsEnding(name)) {
-            PrintEnding(loc, player);
+            PrintEnding(loc, *player);
             break;
         }
 
-        ApplyArrivalEffects(player, name);
+        ApplyArrivalEffects(*player, name);
 
         // sanity gone: jump to the madness ending
-        if (player.GetSanity() <= 0) {
+        if (player->GetSanity() <= 0) {
             PressEnter();
-            player.SetCurrentLoc(&endingMadness);
+            player->SetCurrentLoc(&endingMadness);
             continue;
         }
 
@@ -209,21 +209,24 @@ int main() {
 
         // -2 means the player typed i: show status, then ask again
         while (choice == -2) {
-            PrintStatus(player);
+            PrintStatus(*player);
             PrintLocation(loc);
             PrintChoices(loc);
             choice = AskChoice(loc->GetChoices().size());
         }
 
         // the chained door needs the key
-        if (name == "basement_door" && choice == 0 && !player.HasItem("Basement Key")) {
+        if (name == "basement_door" && choice == 0 && !player->HasItem("Basement Key")) {
             cout << "\nThe chains do not budge. You need a key." << endl;
             PressEnter();
             continue;
         }
 
-        player.SetCurrentLoc(loc->GetNextLoc(choice));
+        player->SetCurrentLoc(loc->GetNextLoc(choice));
     }
+
+    delete player;                     // free the heap memory before the program ends
+    player = nullptr;
 
     return 0;
 }
